@@ -17,10 +17,11 @@ Target device: Samsung Galaxy A31 / Android 12. Performance, memory use, heat an
 - **Character source:** The creator-provided Ayaka VRM 1.0 model is stored at `models/ayaka/Ayaka_Tojou 2.vrm`.
 - **Model preparation:** `scripts/prepare-ayaka-glb.mjs` converts the VRM GLB container into a Filament-compatible `ayaka.glb` and writes preserved VRM extension data to `ayaka-vrm-metadata.json` in the generated Android assets directory.
 - **Conversation:** Kotlin conversation engine with Ayaka persona instructions, local chat history, optional OpenRouter `openrouter/free` requests, and a basic rule-based offline fallback.
-- **Local data:** SQLite chat, explicitly saved memories and mood check-ins.
+- **Local data:** SQLite chat history, explicitly saved memories, mood check-ins and a private user-authored diary (versioned schema migration).
 - **Secret storage:** User-supplied OpenRouter key encrypted with Android Keystore AES-GCM.
 - **Voice:** Android SpeechRecognizer and TextToSpeech integrations.
 - **Care tools:** Focus timer, mood check-in, bond indicator and bedtime reminders.
+- **Diary:** Local-only entries with optional mood tags; entries are never auto-generated from chat or sent to the AI.
 - **Build:** Gradle and GitHub Actions.
 
 ## Ayaka model and permissions
@@ -41,6 +42,7 @@ The conversion preserves core geometry, skinning, morph targets, textures, suppo
 - Camera use must be user-initiated. No background camera operation.
 - A captured image must not be uploaded without explicit user confirmation.
 - Long-term memories must remain user-controlled; do not silently save personal details.
+- Diary entries are written and deleted by the user and remain on-device; the diary is not included in AI context.
 
 ## Build and validation
 
@@ -55,6 +57,10 @@ gradle :reborn:testDebugUnitTest :reborn:assembleDebug
 ```
 
 The debug APK is produced at `reborn/build/outputs/apk/debug/reborn-debug.apk`.
+
+## Prototype integration
+
+Rin-Chan and Amity AI were audited as earlier prototypes. YoruHime retains useful patterns such as persistent conversation, emotional reactions, voice interaction, mood check-ins and study support while keeping Ayaka's identity and native Filament renderer. The Amity-inspired private diary is now integrated. Face tracking, alternate character assets, gifts/outfits and user-facing personality sliders were intentionally excluded. See [docs/PROTOTYPE_INTEGRATION.md](docs/PROTOTYPE_INTEGRATION.md).
 
 ## Current known gaps
 
