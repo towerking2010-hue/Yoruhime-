@@ -2,7 +2,7 @@ name: YoruHime Reborn Android Build
 
 on:
   push:
-    branches: [yoruhime/reborn, yoruhime/installable-ayaka-fix, yoruhime/filament-native-avatar]
+    branches: [yoruhime/reborn, yoruhime/installable-ayaka-fix, yoruhime/filament-native-avatar, yoruhime/prototype-integration]
   workflow_dispatch:
 
 concurrency:
