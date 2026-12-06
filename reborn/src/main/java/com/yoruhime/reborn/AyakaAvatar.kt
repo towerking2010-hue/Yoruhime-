@@ -39,12 +39,16 @@ internal fun AyakaAvatar(modifier: Modifier = Modifier, mood: String = "neutral"
             update = { it.setAnimation(mood, speaking, gesture, viseme) },
             onRelease = { it.release() }
         )
-        Surface(
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = 76.dp),
-            color = Color(0xD914182A),
-            contentColor = Color(0xFFE0D4FF)
-        ) {
-            Text(status, modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp), fontSize = 11.sp)
+        // Keep startup/failure feedback visible, but never leave the internal
+        // framebuffer pixel-count diagnostic on the finished companion home screen.
+        if (!status.startsWith("Ayaka visible")) {
+            Surface(
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = 76.dp),
+                color = Color(0xD914182A),
+                contentColor = Color(0xFFE0D4FF)
+            ) {
+                Text(status, modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp), fontSize = 11.sp)
+            }
         }
     }
 }
