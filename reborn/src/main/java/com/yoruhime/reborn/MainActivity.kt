@@ -376,6 +376,7 @@ private fun TopBar(destination: Destination) {
                 when (destination) {
                     Destination.HOME -> "Your evening, together."
                     Destination.MEMORIES -> "Things worth remembering."
+                    Destination.DIARY -> "A little journal of your own."
                     Destination.CARE -> "A little care, every day."
                     Destination.SETTINGS -> "Make this space yours."
                 },
