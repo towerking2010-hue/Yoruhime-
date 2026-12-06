@@ -34,7 +34,7 @@ The model is the actual Ayaka VRM supplied by its creator, epic_noobster. Its SH
 
 See [models/ayaka/MODEL-CREDITS.md](models/ayaka/MODEL-CREDITS.md). Preserve the embedded VRM metadata and creator attribution. The creator's stated terms are author-only and personal/non-profit use, with credit required; do not treat this as permission for commercial use.
 
-The conversion preserves core geometry, skinning, morph targets, textures, supported KHR glTF extensions, and VRMC metadata in a sidecar. Native MToon fidelity, semantic humanoid mapping, spring-bone simulation, named expression mapping and animation drivers remain future work.
+The conversion preserves core geometry, skinning, morph targets, textures and VRMC metadata in a sidecar. Reborn generates and plays Ayaka's procedural idle motion, facial-expression clips, gesture clips and speech-viseme clips through Filament. Native MToon fidelity and spring-bone simulation remain future work.
 
 ## Privacy and cost constraints
 
@@ -66,9 +66,9 @@ Rin-Chan and Amity AI were audited as earlier prototypes. YoruHime retains usefu
 
 ## Current known gaps
 
-- The app has a launch crash reported on the target phone; root cause is still under investigation.
-- Filament model visibility and framing have not yet been confirmed on the Galaxy A31.
-- VRM expressions, idle animation, spring-bone physics and lip synchronization are incomplete.
+- A previous launch crash was reported on the target Galaxy A31; the latest Android 12 emulator cold-launch test passes, but the physical-device issue is not considered resolved until retested on that phone.
+- Ayaka's actual VRM model now renders visible pixels in the Android 12 emulator; Galaxy A31 framing, GPU stability and performance still need physical validation.
+- Procedural idle, facial-expression, gesture and speech-viseme clips are implemented; spring-bone physics and native MToon material fidelity remain incomplete.
 - Offline conversation is basic and is not equivalent to a local LLM.
 - Cloud AI requires the user's own key and depends on availability of the free route.
 - Voice, camera vision, AR compositing and care tools still require runtime validation.
