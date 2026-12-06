@@ -847,7 +847,16 @@ private fun DiaryScreen(store: RebornStore) {
                 )
                 Text("How did it feel?", color = Muted, fontSize = 11.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    moods.forEach { value ->
+                    moods.take(3).forEach { value ->
+                        FilterChip(
+                            selected = mood == value,
+                            onClick = { mood = value },
+                            label = { Text(value, fontSize = 10.sp) }
+                        )
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    moods.drop(3).forEach { value ->
                         FilterChip(
                             selected = mood == value,
                             onClick = { mood = value },
