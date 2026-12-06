@@ -879,7 +879,7 @@ private fun DiaryScreen(store: RebornStore) {
                     enabled = content.isNotBlank(),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Icon(Icons.Rounded.BookmarkAdd, null)
+                    Icon(Icons.Rounded.Book, null)
                     Spacer(Modifier.width(7.dp))
                     Text("Save privately")
                 }
