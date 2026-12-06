@@ -1152,7 +1152,7 @@ private fun SettingsScreen(
         Surface(color = Panel, shape = RoundedCornerShape(18.dp)) {
             Column(Modifier.padding(16.dp)) {
                 Text("Privacy first", color = White, fontWeight = FontWeight.SemiBold)
-                Text("Memory stays under your control. Camera capture starts only when you tap Camera.", color = Muted, fontSize = 12.sp)
+                Text("Saved memories and today's mood may be sent with messages when you use cloud AI. Diary entries stay on this device and are never sent. Camera capture starts only when you tap Camera.", color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
             }
         }
         Text("Ayaka model credit: epic_noobster · Original VRM creator, license, expression, humanoid and physics metadata is bundled for future native support.", color = Muted, fontSize = 11.sp)
