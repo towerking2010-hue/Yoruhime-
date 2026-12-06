@@ -18,7 +18,7 @@ Target device: Samsung Galaxy A31 / Android 12. Performance, memory use, heat an
 - **Avatar rendering:** Native Android `SurfaceView` backed by Google Filament 1.75.0 and gltfio. The active renderer does not use WebView or Three.js.
 - **Character source:** The creator-provided Ayaka VRM 1.0 model is stored at `models/ayaka/Ayaka_Tojou 2.vrm`.
 - **Model preparation:** `scripts/prepare-ayaka-glb.mjs` converts the VRM GLB container into a Filament-compatible `ayaka.glb` and writes preserved VRM extension data to `ayaka-vrm-metadata.json` in the generated Android assets directory.
-- **Conversation:** Kotlin conversation engine with Ayaka persona instructions, local chat history, optional OpenRouter `openrouter/free` requests, and a basic rule-based offline fallback.
+- **Conversation:** Kotlin conversation engine with Ayaka persona instructions, local chat history, an optional user-keyed APInex free-model allowlist or OpenRouter `openrouter/free`, and a basic rule-based offline fallback. Paid APInex model IDs are blocked; OpenRouter is pinned to its free router.
 - **Local data:** SQLite chat history, explicitly saved memories, mood check-ins and a private user-authored diary (versioned schema migration).
 - **Secret storage:** User-supplied OpenRouter key encrypted with Android Keystore AES-GCM.
 - **Voice:** Android SpeechRecognizer and TextToSpeech integrations.
