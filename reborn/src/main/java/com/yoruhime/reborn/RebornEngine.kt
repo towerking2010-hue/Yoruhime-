@@ -25,16 +25,28 @@ import java.util.Locale
 
 data class ChatLine(val role: String, val content: String)
 
-class RebornStore(context: Context) : SQLiteOpenHelper(context, "yoruhime_reborn.db", null, 2) {
+data class DiaryEntry(
+    val id: Long,
+    val title: String,
+    val content: String,
+    val mood: String,
+    val createdAt: Long
+)
+
+class RebornStore(context: Context) : SQLiteOpenHelper(context, "yoruhime_reborn.db", null, 3) {
     private val bondPrefs = context.getSharedPreferences("yoruhime_bond", Context.MODE_PRIVATE)
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE messages(id INTEGER PRIMARY KEY AUTOINCREMENT, role TEXT NOT NULL, content TEXT NOT NULL, created_at INTEGER NOT NULL)")
         db.execSQL("CREATE TABLE memories(id INTEGER PRIMARY KEY AUTOINCREMENT, content TEXT NOT NULL, created_at INTEGER NOT NULL)")
         db.execSQL("CREATE TABLE moods(day TEXT PRIMARY KEY, mood TEXT NOT NULL, updated_at INTEGER NOT NULL)")
+        db.execSQL("CREATE TABLE diary_entries(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, content TEXT NOT NULL, mood TEXT NOT NULL, created_at INTEGER NOT NULL)")
     }
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) {
             db.execSQL("CREATE TABLE IF NOT EXISTS moods(day TEXT PRIMARY KEY, mood TEXT NOT NULL, updated_at INTEGER NOT NULL)")
+        }
+        if (oldVersion < 3) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS diary_entries(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, content TEXT NOT NULL, mood TEXT NOT NULL, created_at INTEGER NOT NULL)")
         }
     }
     private fun todayKey(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
@@ -48,6 +60,26 @@ class RebornStore(context: Context) : SQLiteOpenHelper(context, "yoruhime_reborn
         readableDatabase.rawQuery("SELECT mood FROM moods WHERE day=?", arrayOf(todayKey())).use { c ->
             return if (c.moveToFirst()) c.getString(0) else null
         }
+    }
+    @Synchronized fun addDiaryEntry(title: String, content: String, mood: String) {
+        val safeTitle = title.trim().take(80)
+        val safeContent = content.trim().take(4000)
+        require(safeTitle.isNotBlank()) { "A diary title is required." }
+        require(safeContent.isNotBlank()) { "A diary entry cannot be empty." }
+        writableDatabase.execSQL(
+            "INSERT INTO diary_entries(title,content,mood,created_at) VALUES(?,?,?,?)",
+            arrayOf<Any>(safeTitle, safeContent, mood.take(24), System.currentTimeMillis())
+        )
+    }
+    @Synchronized fun diaryEntries(): List<DiaryEntry> {
+        val result = mutableListOf<DiaryEntry>()
+        readableDatabase.rawQuery("SELECT id,title,content,mood,created_at FROM diary_entries ORDER BY created_at DESC LIMIT 200", null).use { c ->
+            while (c.moveToNext()) result.add(DiaryEntry(c.getLong(0), c.getString(1), c.getString(2), c.getString(3), c.getLong(4)))
+        }
+        return result
+    }
+    @Synchronized fun deleteDiaryEntry(id: Long) {
+        writableDatabase.delete("diary_entries", "id=?", arrayOf(id.toString()))
     }
     @Synchronized fun addMessage(role: String, content: String) {
         writableDatabase.execSQL("INSERT INTO messages(role,content,created_at) VALUES(?,?,?)", arrayOf<Any>(role, content, System.currentTimeMillis()))
