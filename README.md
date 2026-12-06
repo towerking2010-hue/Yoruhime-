@@ -2,6 +2,8 @@
 
 YoruHime Reborn is an Android companion app centered on Ayaka Tōjō (東条 絢香). The active Android application is the `:reborn` module with application ID `com.yoruhime.reborn`.
 
+This is a side-by-side Reborn package; the previous `com.aistudio.yoruhime.dpxmzt` installation and its private app data are not automatically migrated or replaced.
+
 ## Product direction
 
 **Ayaka is the experience.** The Home screen is designed around a full-screen character stage. Conversation opens on demand rather than occupying a permanent split-screen panel.
