@@ -50,7 +50,7 @@ YoruHime remains the single product and Ayaka Tōjō remains its only companion 
 ## Data and privacy rules
 
 - Diary entries are written only by the user, remain in the local SQLite database, and can be deleted individually.
-- Mood tags are user-selected, not inferred from the camera.
+- Mood tags are user-selected, not inferred from the camera. When cloud chat is enabled, the current self-reported daily mood may be included as optional context; it is not treated as a diagnosis.
 - No new cloud upload is introduced by the diary.
 - No API key, model purchase, paid fallback or automatic top-up is added.
 - Existing user data must not be destroyed by schema upgrades. The diary table is introduced through a versioned SQLite migration.
