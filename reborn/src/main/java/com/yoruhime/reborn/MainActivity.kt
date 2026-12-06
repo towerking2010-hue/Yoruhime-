@@ -72,7 +72,7 @@ class MainActivity : ComponentActivity() {
 }
 
 private enum class Destination(val label: String) {
-    HOME("Home"), MEMORIES("Memories"), CARE("Care"), SETTINGS("Settings")
+    HOME("Home"), MEMORIES("Memories"), DIARY("Diary"), CARE("Care"), SETTINGS("Settings")
 }
 
 @Composable
@@ -253,6 +253,7 @@ private fun YoruHimeApp() {
                         onClear = { store.clearMessages(); messages = emptyList() },
                         onCare = { destination = Destination.CARE },
                         onMemories = { destination = Destination.MEMORIES },
+                        onDiary = { destination = Destination.DIARY },
                         onSettings = { destination = Destination.SETTINGS },
                         onSend = {
                             val value = draft.trim()
@@ -275,6 +276,7 @@ private fun YoruHimeApp() {
                         onCamera = { camera.launch(null) }
                     )
                     Destination.MEMORIES -> MemoriesScreen(store)
+                    Destination.DIARY -> DiaryScreen(store)
                     Destination.CARE -> CareScreen(store)
                     Destination.SETTINGS -> SettingsScreen(
                         vault = vault,
@@ -463,7 +465,7 @@ private fun inferAyakaMood(text: String): String {
 private fun HomeScreen(
     messages: List<ChatLine>, voiceEnabled: Boolean, bondCount: Int, draft: String, onDraft: (String) -> Unit,
     sending: Boolean, onSpeak: (String) -> Unit, avatarSpeaking: Boolean, avatarViseme: String, onVoiceInput: () -> Unit,
-    onClear: () -> Unit, onCare: () -> Unit, onMemories: () -> Unit,
+    onClear: () -> Unit, onCare: () -> Unit, onMemories: () -> Unit, onDiary: () -> Unit,
     onSettings: () -> Unit, onSend: () -> Unit, onCamera: () -> Unit
 ) {
     var chatOpen by rememberSaveable { mutableStateOf(false) }
@@ -529,6 +531,11 @@ private fun HomeScreen(
                     onClick = onMemories,
                     modifier = Modifier.size(42.dp).clip(CircleShape).background(Panel.copy(alpha = 0.72f))
                 ) { Icon(Icons.Rounded.Bookmarks, "Memories", tint = Lilac) }
+                Spacer(Modifier.width(8.dp))
+                IconButton(
+                    onClick = onDiary,
+                    modifier = Modifier.size(42.dp).clip(CircleShape).background(Panel.copy(alpha = 0.72f))
+                ) { Icon(Icons.Rounded.Book, "Diary", tint = Lilac) }
                 Spacer(Modifier.width(8.dp))
                 IconButton(
                     onClick = { studioOpen = true },
@@ -805,6 +812,115 @@ private fun MemoriesScreen(store: RebornStore) {
 }
 
 @Composable
+private fun DiaryScreen(store: RebornStore) {
+    var entries by remember { mutableStateOf(store.diaryEntries()) }
+    var title by rememberSaveable { mutableStateOf("") }
+    var content by rememberSaveable { mutableStateOf("") }
+    var mood by rememberSaveable { mutableStateOf("Calm") }
+    val moods = listOf("Calm", "Happy", "Tired", "Stressed", "Sad")
+
+    Column(
+        Modifier.fillMaxSize().padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text("A PRIVATE LITTLE CORNER", color = Violet, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+        Text("Diary", color = White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+        Text("Keep the moments you choose. Entries stay on this device and are never sent to the AI.", color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+        Surface(color = Panel, shape = RoundedCornerShape(20.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF34334E))) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                OutlinedTextField(
+                    value = title,
+                    onValueChange = { title = it.take(80) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    label = { Text("A title for this moment") },
+                    shape = RoundedCornerShape(14.dp)
+                )
+                OutlinedTextField(
+                    value = content,
+                    onValueChange = { content = it.take(4000) },
+                    modifier = Modifier.fillMaxWidth(),
+                    minLines = 3,
+                    maxLines = 5,
+                    label = { Text("Write whatever you'd like…") },
+                    shape = RoundedCornerShape(14.dp)
+                )
+                Text("How did it feel?", color = Muted, fontSize = 11.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    moods.forEach { value ->
+                        FilterChip(
+                            selected = mood == value,
+                            onClick = { mood = value },
+                            label = { Text(value, fontSize = 10.sp) }
+                        )
+                    }
+                }
+                Button(
+                    onClick = {
+                        val savedTitle = title.trim().ifBlank {
+                            content.trim().lineSequence().firstOrNull()?.take(48).orEmpty().ifBlank { "A small moment" }
+                        }
+                        if (content.isNotBlank()) {
+                            store.addDiaryEntry(savedTitle, content, mood)
+                            entries = store.diaryEntries()
+                            title = ""
+                            content = ""
+                        }
+                    },
+                    enabled = content.isNotBlank(),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Rounded.BookmarkAdd, null)
+                    Spacer(Modifier.width(7.dp))
+                    Text("Save privately")
+                }
+            }
+        }
+        Text("YOUR ENTRIES", color = Violet, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+        if (entries.isEmpty()) {
+            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                Text("Your diary is waiting for its first page.", color = Muted, fontSize = 13.sp)
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(9.dp),
+                contentPadding = PaddingValues(bottom = 18.dp)
+            ) {
+                items(entries, key = { it.id }) { entry ->
+                    val dateLabel = remember(entry.createdAt) {
+                        java.text.SimpleDateFormat("MMM d, yyyy · h:mm a", Locale.getDefault())
+                            .format(java.util.Date(entry.createdAt))
+                    }
+                    Surface(
+                        color = Panel,
+                        shape = RoundedCornerShape(18.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF34334E))
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(entry.title, color = White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                                    Text(dateLabel, color = Muted, fontSize = 10.sp)
+                                }
+                                Text(entry.mood, color = Lilac, fontSize = 10.sp)
+                                IconButton(onClick = {
+                                    store.deleteDiaryEntry(entry.id)
+                                    entries = store.diaryEntries()
+                                }) {
+                                    Icon(Icons.Rounded.DeleteOutline, "Delete diary entry", tint = Muted)
+                                }
+                            }
+                            Text(entry.content, color = White, fontSize = 13.sp, lineHeight = 19.sp, maxLines = 8, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun CareScreen(store: RebornStore) {
     var minutes by rememberSaveable { mutableIntStateOf(25) }
     var secondsLeft by rememberSaveable { mutableIntStateOf(25 * 60) }
@@ -1055,6 +1171,7 @@ private fun NavigationDock(selected: Destination, onSelect: (Destination) -> Uni
         val entries = listOf(
             Destination.HOME to Icons.Rounded.Home,
             Destination.MEMORIES to Icons.Rounded.Bookmarks,
+            Destination.DIARY to Icons.Rounded.Book,
             Destination.CARE to Icons.Rounded.FavoriteBorder,
             Destination.SETTINGS to Icons.Rounded.Settings
         )
