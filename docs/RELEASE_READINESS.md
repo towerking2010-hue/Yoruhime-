@@ -14,8 +14,8 @@ This checklist is intentionally conservative. A passing CI build is not equivale
 - [ ] Reproduce and fix the reported launch crash on the Samsung Galaxy A31 (Android 12).
 - [ ] Confirm Ayaka renders visibly, correctly framed and without Vulkan/GPU crashes on the physical device.
 - [ ] Verify chat, offline fallback, free-provider failure handling, voice, microphone permission denial, camera capture confirmation, memory controls, diary, focus timer and bedtime notifications on-device.
-- [ ] Test database migration without losing existing chat, mood, memory or bond data.
-- [ ] Decide and verify the stable application ID. The Reborn module currently uses com.yoruhime.reborn, while the previous YoruHime app used com.aistudio.yoruhime.dpxmzt; these are different Android packages and cannot update one another in place.
+- [ ] Verify the Reborn SQLite v2-to-v3 migration retains Reborn chat, mood and memory rows.
+- [ ] Decide whether legacy Room data needs an explicit export/import path. Reborn currently uses com.yoruhime.reborn, while the previous YoruHime app used com.aistudio.yoruhime.dpxmzt; these are separate Android packages. The old app's private database is not automatically visible to Reborn, and the two installations cannot update one another in place.
 - [ ] Configure a user-owned production signing key through protected CI secrets. Never publish an APK signed with a disposable CI debug key.
 - [ ] Obtain written permission from the Ayaka VRM creator for the intended distribution model. The repository's attribution note describes author-only, personal/non-profit use and does not grant commercial redistribution rights.
 - [ ] Validate the optional Kokoro model's cold start, memory, thermal load, synthesis latency and fallback on the Galaxy A31. Keep it opt-in and removable.
