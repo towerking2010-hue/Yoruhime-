@@ -155,6 +155,10 @@ class AyakaEngine(private val store: RebornStore, private val vault: ApiKeyVault
             val history = store.messages(21).dropLast(1)
             val messages = JSONArray()
             messages.put(JSONObject().put("role", "system").put("content", SYSTEM_PROMPT))
+            val todayMood = store.moodForToday()
+            if (!todayMood.isNullOrBlank()) {
+                messages.put(JSONObject().put("role", "system").put("content", "The user selected this mood for today: $todayMood. Treat it as gentle context, not a diagnosis, and do not assume it describes every message."))
+            }
             val savedMemories = store.memories().take(30).joinToString("; ") { it.second }
             if (savedMemories.isNotBlank()) messages.put(JSONObject().put("role", "system").put("content", "User-approved memories, use only when relevant: " + savedMemories))
             history.forEach { messages.put(JSONObject().put("role", it.role).put("content", it.content)) }
@@ -209,6 +213,10 @@ class AyakaEngine(private val store: RebornStore, private val vault: ApiKeyVault
             val encoded = Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP)
             val messages = JSONArray()
             messages.put(JSONObject().put("role", "system").put("content", SYSTEM_PROMPT))
+            val todayMood = store.moodForToday()
+            if (!todayMood.isNullOrBlank()) {
+                messages.put(JSONObject().put("role", "system").put("content", "The user selected this mood for today: $todayMood. Treat it as gentle context, not a diagnosis, and do not assume it describes every message."))
+            }
             val savedMemories = store.memories().take(30).joinToString("; ") { it.second }
             if (savedMemories.isNotBlank()) messages.put(JSONObject().put("role", "system").put("content", "User-approved memories, use only when relevant: " + savedMemories))
             store.messages(16).dropLast(1).forEach { messages.put(JSONObject().put("role", it.role).put("content", it.content)) }
@@ -240,24 +248,53 @@ class AyakaEngine(private val store: RebornStore, private val vault: ApiKeyVault
     }
 
     private fun offlineReply(input: String): String {
-        val text = input.trim().lowercase()
+        val text = input.lowercase()
+            .replace(Regex("[^\\p{L}\\p{N}\\s']"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+        fun has(vararg phrases: String): Boolean =
+            phrases.any { phrase -> (" $text ").contains(" $phrase ") }
+
         return when {
             text.isBlank() -> "Well? You have my attention."
-            text.length <= 4 && text !in listOf("hi", "hey", "yes", "no", "ok", "hii") ->
+            has("sad", "lonely", "depressed", "overwhelmed", "anxious", "stressed", "upset", "scared", "i feel awful", "i feel down") ->
+                listOf(
+                    "Come, take a breath. You needn't pretend with me. Would you like to tell me what's weighing on you?",
+                    "That sounds difficult. We can take this one step at a time; you don't have to solve everything this minute.",
+                    "I'm listening. Take your time and tell me what happened, if you'd like."
+                ).random()
+            has("tired", "exhausted", "sleepy", "drowsy", "need sleep", "can't sleep", "cannot sleep") ->
+                "You've done enough for today. Put the screen aside for a little while, have some water, and let yourself rest."
+            Regex("^(hello|hi|hii+|hey|heyy+|good morning|good evening|good afternoon)\\b").containsMatchIn(text) ->
+                listOf(
+                    "There you are. I was beginning to wonder when you'd return. How has your day been?",
+                    "Good to see you. Come, tell me what has been happening today.",
+                    "Welcome back. Shall we have a quiet moment and talk?"
+                ).random()
+            has("how are you", "how are you doing", "how're you") ->
+                "Quite well, thank you. A little conversation makes the day more pleasant. And how are you?"
+            has("study", "homework", "exam", "revision", "coding", "programming", "work", "assignment") ->
+                "A little structure will help. Choose one small task, focus on it for twenty-five minutes, then take a proper break. I shall be cheering you on."
+            has("hungry", "food", "eat", "breakfast", "lunch", "dinner", "snack", "meal") ->
+                "Have you eaten properly today? Please choose something nourishing instead of trying to run on an empty stomach."
+            has("water", "thirsty", "hydrate", "hydration") ->
+                "A glass of water first, please. You can return to whatever you were doing afterwards."
+            has("love", "cute", "beautiful", "pretty", "adorable", "hug", "kiss", "missed you") ->
+                "M-my, you do say such things rather casually. ...Thank you. Don't expect me to repeat that."
+            has("thank", "thanks", "appreciate you") ->
+                "You needn't thank me. Just take proper care of yourself, understood?"
+            has("story", "tell me a story", "joke", "make me laugh") ->
+                "I would tell you a proper story beneath the evening stars, with a warm cup of tea between us. For now, tell me what sort of story you would enjoy."
+            has("bored", "nothing to do", "i'm bored", "im bored") ->
+                "Then let us find something pleasant to do. Would you rather talk, plan something, or take a short break?"
+            has("happy", "great", "excited", "wonderful", "good news", "proud of myself") ->
+                "Well, that's lovely to hear. Do try not to look so pleased with yourself… though I suppose it is rather nice."
+            text in listOf("ok", "okay", "fine", "yes", "no", "hmm") ->
+                "Very well. I shall take your word for it."
+            text.length <= 4 ->
                 "I'm afraid I can't quite decipher that. What did you mean?"
-            Regex("^(hello|hi|hii+|hey|heyy+)\\b").containsMatchIn(text) ->
-                "There you are. I was beginning to wonder when you'd return. How has your day been?"
-            listOf("sad", "depressed", "lonely", "tired", "exhausted", "hurt").any {
-                Regex("\\b" + Regex.escape(it) + "\\b").containsMatchIn(text)
-            } ->
-                "Come, take a breath. You needn't pretend with me. Would you like to tell me what's troubling you?"
-            listOf("happy", "good", "great", "excited", "wonderful").any {
-                Regex("\\b" + Regex.escape(it) + "\\b").containsMatchIn(text)
-            } ->
-                "Well, that's lovely to hear. Do try not to look so pleased with yourself… though I suppose it's rather nice."
-            "thank" in text -> "You needn't thank me. Just take proper care of yourself, understood?"
-            text in listOf("ok", "okay", "fine", "yes", "no") -> "Very well. I shall take your word for it."
-            else -> "I'd rather give you a thoughtful answer than pretend I know. Could you tell me a little more?"
+            else ->
+                "I'd rather give you a thoughtful answer than pretend I understood. The full free AI connection isn't available right now; could you tell me a little more?"
         }
     }
 
