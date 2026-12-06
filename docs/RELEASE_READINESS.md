@@ -4,10 +4,11 @@ This checklist is intentionally conservative. A passing CI build is not equivale
 
 ## Current baseline
 
-- Native Filament Reborn branch has a successful GitHub Actions build recorded on 2026-11-25.
-- That run assembled a debug APK, ran lint, verified APK alignment/signature and ran an Android 12 emulator smoke workflow.
-- The artifact was a debug build, not a Play Store release.
-- The repository README also records a launch crash reported on the target phone. That issue must be investigated and re-tested rather than treated as resolved by emulator CI.
+- Latest integrated prototype/native branch CI passed on 2026-12-06 (GitHub Actions run [47638224967](https://github.com/towerking2010-hue/Yoruhime-/actions/runs/47638224967), commit `75c3f377`).
+- The run passed VRM converter regression, original Ayaka model fingerprint verification, GLB preparation, unit tests, Android Lint, APK alignment/signature checks and an Android 12 emulator cold launch.
+- Emulator diagnostics confirmed Filament's Vulkan backend loaded the actual Ayaka GLB, found 3 skins / 657 joints / 28 animation clips, and rendered 126,440 visible framebuffer pixels. The captured emulator screenshot is attached to the workflow diagnostics artifact.
+- The artifact is a debug APK, not a Play Store release. The merged integration commit and subsequent UI polish require a fresh build before the artifact is treated as current.
+- A launch crash was previously reported on the physical Galaxy A31. Emulator success does not resolve that device-specific report.
 
 ## Release blockers
 
@@ -28,9 +29,10 @@ Do not mark any item as device-verified until the user confirms the result on th
 
 | Test | Status |
 |---|---|
-| CI compile, unit tests, lint and debug APK packaging | Previously passed on the native branch; re-run after integration changes. |
-| Android 12 emulator smoke | Previously run by CI; re-run after integration changes. |
-| Galaxy A31 cold launch | Not verified; launch crash is documented. |
+| CI compile, unit tests, lint and debug APK packaging | Passed on integrated commit `75c3f377`; re-run after latest UI polish. |
+| Android 12 emulator cold launch | Passed on integrated commit; Activity resumed in 3.2 seconds. |
+| Android 12 emulator avatar render | Passed: Vulkan backend and visible framebuffer pixels confirmed; 28 clips loaded. |
+| Galaxy A31 cold launch | Not verified; previous phone crash still requires retest. |
 | Galaxy A31 visible avatar and sustained rendering | Not verified. |
 | Galaxy A31 voice, camera, diary and notifications | Not verified. |
-| Production signing and store distribution | Not ready. |
+| Production signing and store distribution | Not ready; current artifact is debug-signed. |
